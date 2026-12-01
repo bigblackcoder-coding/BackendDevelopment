@@ -1,92 +1,117 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+* { box-sizing: border-box; }
+
+:root {
+    color-scheme: light;
+    --page: #f5f6f8;
+    --surface: #fff;
+    --text: #20242b;
+    --muted: #707783;
+    --line: #e2e5e9;
+    --accent: #3e5f89;
+    --accent-soft: #edf2f8;
+    --danger: #a34d4d;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #15181d;
+    --surface: #1d2229;
+    --text: #edf0f4;
+    --muted: #a0a8b3;
+    --line: #333b46;
+    --accent: #a9c6eb;
+    --accent-soft: #293543;
+    --danger: #ef9a9a;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
-    padding: 40px 20px;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 52px 20px;
+    background: var(--page);
+    color: var(--text);
+    transition: background .2s, color .2s;
 }
 
-.container {
-    max-width: 700px;
-    margin: auto;
-    background-color: white;
-    padding: 30px;
-    border-radius: 10px;
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 25px;
-}
-
-.note-form {
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+.container { width: min(100%, 780px); margin: 0 auto; }
+.page-header, .section-heading, .composer-footer, .note-top, .note-actions, .data-actions {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
-
-textarea {
+.page-header { margin-bottom: 28px; }
+.eyebrow { margin: 0 0 6px; color: var(--muted); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 0; font-size: clamp(1.8rem, 5vw, 2.3rem); letter-spacing: -.04em; }
+h2 { margin-bottom: 0; font-size: 1.12rem; }
+.composer, .note {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+}
+.composer { padding: 20px; }
+.composer h2 { margin-bottom: 14px; }
+textarea, input, select {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    resize: vertical;
-    font-size: 16px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
 }
-
-button {
-    padding: 10px 15px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 15px;
-}
-
-#addNoteBtn {
-    background-color: #333;
-    color: white;
-}
-
-#addNoteBtn:hover {
-    background-color: #555;
-}
-
-#notesContainer {
-    margin-top: 25px;
-}
-
-.note {
-    border: 1px solid #ddd;
+textarea { min-height: 112px; padding: 13px 14px; resize: vertical; line-height: 1.55; }
+input, select { min-height: 42px; padding: 9px 12px; }
+textarea:focus, input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+textarea::placeholder, input::placeholder { color: var(--muted); }
+.composer-footer { margin-top: 12px; }
+.composer-footer input { max-width: 260px; }
+.primary-button, .quiet-button, .text-button {
+    border: 1px solid var(--line);
     border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
+    background: var(--surface);
+    color: var(--text);
+}
+.primary-button { min-height: 42px; padding: 0 17px; border-color: var(--accent); background: var(--accent); color: var(--surface); font-weight: 650; }
+:root[data-theme="dark"] .primary-button { color: #15181d; }
+.quiet-button { padding: 9px 12px; color: var(--muted); }
+.primary-button:hover, .quiet-button:hover, .text-button:hover { filter: brightness(.94); }
+.notes-section { margin-top: 34px; }
+.section-heading { align-items: flex-end; }
+.count { margin-left: 5px; color: var(--muted); font-size: .85rem; font-weight: 500; }
+.tools { display: flex; gap: 8px; }
+.tools input { width: min(220px, 38vw); }
+.tools select { width: 135px; }
+.data-actions { justify-content: flex-start; margin: 14px 0; }
+.message { color: var(--muted); font-size: .85rem; }
+.notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.note { min-width: 0; padding: 16px; transition: border-color .15s, transform .15s; }
+.note.dragging { opacity: .45; }
+.note.drag-over { border-color: var(--accent); transform: translateY(-2px); }
+.category { display: inline-block; border-radius: 99px; padding: 4px 9px; background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 650; }
+.note-text { margin: 14px 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.completed .note-text { color: var(--muted); text-decoration: line-through; }
+.note-date { margin-bottom: 14px; color: var(--muted); font-size: .74rem; line-height: 1.5; }
+.note-actions { justify-content: flex-start; flex-wrap: wrap; padding-top: 11px; border-top: 1px solid var(--line); }
+.text-button { padding: 6px 9px; font-size: .8rem; }
+.delete-button { color: var(--danger); }
+.empty-state { grid-column: 1 / -1; padding: 34px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 620px) {
+    body { padding: 28px 15px; }
+    .section-heading { align-items: stretch; flex-direction: column; }
+    .tools input { flex: 1; width: 100%; }
+    .tools select { width: 128px; }
+    .notes-grid { grid-template-columns: 1fr; }
 }
 
-.note-text {
-    font-size: 16px;
-    margin-bottom: 10px;
-    white-space: pre-wrap;
-}
-
-.note-date {
-    font-size: 12px;
-    color: #777;
-    margin-bottom: 10px;
-}
-
-.note-actions {
-    display: flex;
-    gap: 8px;
-}
-
-.edit-btn {
-    background-color: #ddd;
-}
-
-.delete-btn {
-    background-color: #ddd;
+@media (max-width: 420px) {
+    .composer-footer { align-items: stretch; flex-direction: column; }
+    .composer-footer input { max-width: none; }
+    .data-actions { flex-wrap: wrap; }
 }

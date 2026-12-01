@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 
@@ -11,16 +12,12 @@ app.use(express.urlencoded({ extended: true }));
 // STEP 1: CONNECT TO MONGODB
 // ============================================
 
-// Set MONGODB_URI in the terminal before starting the server.
-const DB_URL = 'mongodb+srv://maheshwarigarvit339_db_user:<123456>@cluster0.hg22ijf.mongodb.net/?appName=Cluster0';
+// Use MONGODB_URI environment variable or fallback to local MongoDB instance
+const DB_URL = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/userManagement';
 
-if (!DB_URL) {
-  console.error('MongoDB connection error: set the MONGODB_URI environment variable');
-} else {
-  mongoose.connect(DB_URL)
-    .then(() => console.log('Connected to MongoDB successfully'))
-    .catch(err => console.error('MongoDB connection error:', err));
-}
+mongoose.connect(DB_URL)
+  .then(() => console.log('Connected to MongoDB successfully'))
+  .catch(err => console.error('MongoDB connection error:', err));
 
 // ============================================
 // STEP 2: DEFINE THE USER SCHEMA
@@ -31,7 +28,7 @@ const userSchema = new mongoose.Schema({
   username: {
     type: String,        // Field must be text
     required: true,      // Field is mandatory
-    unique: true         // No two users can have same username
+    unique: true         // No two users can have the same username
   },
   email: {
     type: String,
@@ -59,26 +56,30 @@ const User = mongoose.model('User', userSchema);
 // STEP 4: CREATE ROUTES
 // ============================================
 
-// HOME ROUTE
+// HOME ROUTE - Interactive UI
 app.get('/', (req, res) => {
   res.send(`
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
-      <title>User Management System</title>
+      <meta charset="UTF-8">
+      <title>User Management System - Mongoose Demo</title>
       <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
-        .container { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
-        h2 { color: #333; }
-        input { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
-        button { background: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer; margin: 5px; }
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background-color: #f9f9f9; }
+        .container { background: #ffffff; padding: 25px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; }
+        input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-top: 5px; }
         button:hover { background: #0056b3; }
-        .success { color: green; }
-        .error { color: red; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
       </style>
     </head>
     <body>
-      <h1>User Management System</h1>
+      <h1>User Management System (Mongoose Demo)</h1>
+      <p>Demonstrating MongoDB Connection, Schema Definition, Validation, and CRUD Operations.</p>
       
       <div class="container">
         <h2>Register New User</h2>
@@ -113,37 +114,38 @@ app.get('/', (req, res) => {
 // SIGNUP ROUTE - Register a new user
 app.post('/signup', async (req, res) => {
   try {
-    // Get data from the form submission
     const { username, email, password } = req.body;
 
-    // Create a new user document
     const newUser = new User({
-      username: username,
-      email: email,
-      password: password
+      username,
+      email,
+      password
     });
 
-    // Save the document to MongoDB
     await newUser.save();
 
     res.send(`
-      <h2 class="success">User registered successfully!</h2>
-      <p>Username: ${username}</p>
-      <p>Email: ${email}</p>
-      <a href="/">Go back to home</a>
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h2 style="color: #28a745;">User registered successfully!</h2>
+        <p><strong>Username:</strong> ${username}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><a href="/">Go back to Home</a></p>
+      </div>
     `);
-
   } catch (error) {
-    // Handle errors (like duplicate username or email)
     if (error.code === 11000) {
-      res.send(`
-        <h2 class="error">Error: Username or email already exists</h2>
-        <a href="/">Go back and try again</a>
+      res.status(409).send(`
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+          <h2 style="color: #dc3545;">Error: Username or Email already exists</h2>
+          <p><a href="/">Go back and try again</a></p>
+        </div>
       `);
     } else {
-      res.send(`
-        <h2 class="error">Error: ${error.message}</h2>
-        <a href="/">Go back and try again</a>
+      res.status(400).send(`
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+          <h2 style="color: #dc3545;">Error: ${error.message}</h2>
+          <p><a href="/">Go back and try again</a></p>
+        </div>
       `);
     }
   }
@@ -154,38 +156,41 @@ app.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    // Find user in database
-    const user = await User.findOne({ username: username });
+    const user = await User.findOne({ username });
 
-    // Check if user exists
     if (!user) {
-      return res.send(`
-        <h2 class="error">User not found</h2>
-        <a href="/">Go back and try again</a>
+      return res.status(404).send(`
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+          <h2 style="color: #dc3545;">User not found</h2>
+          <p><a href="/">Go back and try again</a></p>
+        </div>
       `);
     }
 
-    // Check if password matches
     if (user.password !== password) {
-      return res.send(`
-        <h2 class="error">Incorrect password</h2>
-        <a href="/">Go back and try again</a>
+      return res.status(401).send(`
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+          <h2 style="color: #dc3545;">Incorrect password</h2>
+          <p><a href="/">Go back and try again</a></p>
+        </div>
       `);
     }
 
-    // Login successful
     res.send(`
-      <h2 class="success">Login successful!</h2>
-      <p>Welcome back, ${user.username}!</p>
-      <p>Email: ${user.email}</p>
-      <p>Account created: ${user.createdAt.toDateString()}</p>
-      <a href="/">Go back to home</a>
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h2 style="color: #28a745;">Login successful!</h2>
+        <p>Welcome back, <strong>${user.username}</strong>!</p>
+        <p><strong>Email:</strong> ${user.email}</p>
+        <p><strong>Account created:</strong> ${user.createdAt.toDateString()}</p>
+        <p><a href="/">Go back to Home</a></p>
+      </div>
     `);
-
   } catch (error) {
-    res.send(`
-      <h2 class="error">Error: ${error.message}</h2>
-      <a href="/">Go back and try again</a>
+    res.status(500).send(`
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h2 style="color: #dc3545;">Error: ${error.message}</h2>
+        <p><a href="/">Go back and try again</a></p>
+      </div>
     `);
   }
 });
@@ -193,20 +198,23 @@ app.post('/login', async (req, res) => {
 // GET ALL USERS ROUTE - Display all registered users
 app.get('/users', async (req, res) => {
   try {
-    // Find all users in the database
-    const allUsers = await User.find();
+    const allUsers = await User.find().select('-password');
 
-    // Check if there are any users
     if (allUsers.length === 0) {
       return res.send(`
-        <h2>No users registered yet</h2>
-        <a href="/">Go back to home</a>
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+          <h2>No users registered yet</h2>
+          <p><a href="/">Go back to Home</a></p>
+        </div>
       `);
     }
 
-    // Create HTML to display users
-    let userList = '<h2>Registered Users</h2><ul>';
-    
+    let userList = `
+      <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h2>Registered Users</h2>
+        <ul style="line-height: 1.8;">
+    `;
+
     allUsers.forEach(user => {
       userList += `
         <li>
@@ -216,23 +224,26 @@ app.get('/users', async (req, res) => {
         </li>
       `;
     });
-    
-    userList += '</ul><a href="/">Go back to home</a>';
-    res.send(userList);
 
+    userList += `
+        </ul>
+        <p><a href="/">Go back to Home</a></p>
+      </div>
+    `;
+
+    res.send(userList);
   } catch (error) {
-    res.send(`
-      <h2 class="error">Error: ${error.message}</h2>
-      <a href="/">Go back and try again</a>
+    res.status(500).send(`
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h2 style="color: #dc3545;">Error: ${error.message}</h2>
+        <p><a href="/">Go back and try again</a></p>
+      </div>
     `);
   }
 });
 
-// ============================================
 // START THE SERVER
-// ============================================
-
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

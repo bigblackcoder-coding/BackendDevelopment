@@ -1,47 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Notes App</title>
-
-    <!-- Connect CSS file -->
+    <meta name="theme-color" content="#f5f6f8">
+    <title>My Notes</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
-
 <body>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">A little space for your thoughts</p>
+                <h1>My Notes</h1>
+            </div>
+            <button id="themeBtn" class="quiet-button" type="button" aria-label="Switch theme">Dark mode</button>
+        </header>
 
-    <div class="container">
+        <section class="composer" aria-labelledby="composerTitle">
+            <h2 id="composerTitle">Write a note</h2>
+            <label class="visually-hidden" for="noteInput">Note content</label>
+            <textarea id="noteInput" placeholder="What's on your mind?" rows="4"></textarea>
+            <div class="composer-footer">
+                <label class="visually-hidden" for="categoryInput">Category</label>
+                <input id="categoryInput" type="text" maxlength="30" placeholder="Category (optional)">
+                <button id="addNoteBtn" class="primary-button" type="button">Add note</button>
+            </div>
+        </section>
 
-        <h1>My Notes</h1>
+        <section class="notes-section" aria-labelledby="notesTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Your collection</p>
+                    <h2 id="notesTitle">Notes <span id="noteCount" class="count">0</span></h2>
+                </div>
+                <div class="tools">
+                    <label class="visually-hidden" for="searchInput">Search notes</label>
+                    <input id="searchInput" type="search" placeholder="Search notes">
+                    <label class="visually-hidden" for="statusFilter">Filter notes</label>
+                    <select id="statusFilter">
+                        <option value="all">All notes</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
 
-        <!-- Section for adding a new note -->
-        <div class="note-form">
-
-            <textarea
-                id="noteInput"
-                placeholder="Write your note here..."
-                rows="4">
-            </textarea>
-
-            <button id="addNoteBtn">Add Note</button>
-
-        </div>
-
-        <!-- Section where notes will be displayed -->
-        <div id="notesContainer">
-
-            <!-- JavaScript will add notes here -->
-
-        </div>
-
-    </div>
-
-    <!-- Connect JavaScript file -->
-    <script src="script.js"></script>
-
+            <div class="data-actions">
+                <button id="exportBtn" class="quiet-button" type="button">Export JSON</button>
+                <button id="importBtn" class="quiet-button" type="button">Import JSON</button>
+                <input id="importInput" type="file" accept="application/json,.json" hidden>
+                <span id="message" class="message" role="status" aria-live="polite"></span>
+            </div>
+            <div id="notesContainer" class="notes-grid" aria-live="polite"></div>
+        </section>
+    </main>
 </body>
-
 </html>

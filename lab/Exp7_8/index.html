@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Overview and instructions for JavaScript lab experiments 7 and 8.">
+    <title>Experiments 7 &amp; 8 – JavaScript ES6 To-Do App</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 2rem 1rem; color: #233044; background: #f3f6fb; font: 16px/1.6 Arial, sans-serif; }
+        main { max-width: 780px; margin: 0 auto; padding: 2rem; background: #fff; border-radius: 14px; box-shadow: 0 8px 30px #26364b18; }
+        h1, h2 { line-height: 1.25; color: #17243a; }
+        h1 { margin-top: 0; }
+        a.button { display: inline-block; margin: .5rem 0 1rem; padding: .7rem 1rem; border-radius: 7px; color: #fff; background: #2457c5; text-decoration: none; font-weight: 700; }
+        a.button:hover, a.button:focus { background: #183f96; }
+        code { padding: .1rem .35rem; border-radius: 4px; background: #edf1f7; }
+        @media (max-width: 520px) { main { padding: 1.25rem; } }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Lab Experiments 7 and 8</h1>
+    <p><strong>Aim:</strong> Build a simple to-do list using JavaScript ES6 features and DOM event handling.</p>
+
+    <h2>Requirements</h2>
+    <ul>
+        <li>A modern web browser and a text editor</li>
+        <li>The experiment files: <code>todo.html</code> and <code>app.js</code></li>
+        <li>No package installation or Node.js is required</li>
+    </ul>
+
+    <h2>Run Locally</h2>
+    <ol>
+        <li>Download or clone the repository and open the <code>lab/Exp7_8</code> folder.</li>
+        <li>Open <code>todo.html</code> in a modern browser. No server is required.</li>
+        <li>Alternatively, run <code>python -m http.server 8000</code> from that folder and visit <code>http://localhost:8000/todo.html</code>.</li>
+    </ol>
+
+    <h2>Procedure / Steps to Perform</h2>
+    <ol>
+        <li>Open the app and confirm the input, <strong>Add</strong> button, and empty task list appear.</li>
+        <li>Inspect the <code>Task</code> class in <code>app.js</code>; it creates a task with an ID, title, and completion state.</li>
+        <li>Enter a task and select <strong>Add</strong> or press <strong>Enter</strong>. Confirm it appears.</li>
+        <li>Select the task text to toggle completion and confirm completed text is crossed out.</li>
+        <li>Select <strong>Delete</strong> to remove a task. Try this with several tasks.</li>
+        <li>Refresh the page and observe that tasks reset because they are stored in memory.</li>
+    </ol>
+
+    <h2>Open the To-Do App</h2>
+    <p>Try adding tasks, marking them complete, and deleting them.</p>
+    <a class="button" href="todo.html">Launch the To-Do App</a>
+
+    <h2>Concepts Demonstrated</h2>
+    <ul>
+        <li>ES6 classes and <code>let</code></li>
+        <li>Arrow functions, destructuring, and the spread operator</li>
+        <li>Array methods: <code>forEach</code>, <code>filter</code>, and <code>map</code></li>
+        <li>DOM creation, event delegation, and click and keyboard listeners</li>
+    </ul>
+
+    <p><strong>Note:</strong> Tasks are stored in memory and reset when the page is refreshed.</p>
+</main>
+</body>
+</html>
